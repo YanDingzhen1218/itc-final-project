@@ -41,6 +41,9 @@ viewing). It takes about **6 seconds** on a laptop. For a smoke test:
 python -m experiments.run_all --quick
 ```
 
+The smoke test writes to `results/raw/quick/` and `results/figures/quick/`,
+so it never overwrites the results used in the report.
+
 ## Reproducibility
 
 * Random seeds are fixed: `SEEDS = (0, 1, 2)` in `itc/simulate.py`.
@@ -54,6 +57,8 @@ python -m experiments.run_all --quick
   is tiny. The burst experiment uses 200,000 frames.
 * Result tables store the number of frames and the number of failed frames,
   not just the ratio, so intervals can be recomputed.
+* Figures are **byte-identical** across runs: the PDF timestamp metadata is
+  cleared in `plots._save`, so re-running does not create spurious diffs.
 
 ## Conventions
 

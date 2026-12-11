@@ -31,8 +31,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--frames", type=int, default=None, help="override frames per cell")
     args = parser.parse_args(argv)
 
-    RAW.mkdir(parents=True, exist_ok=True)
-    FIGURES.mkdir(parents=True, exist_ok=True)
+    # A smoke test must never overwrite the results used in the report.
+    raw_dir = RAW / "quick" if args.quick else RAW
+    fig_dir = FIGURES / "quick" if args.quick else FIGURES
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    fig_dir.mkdir(parents=True, exist_ok=True)
 
     if args.quick:
         p_values, seeds, frames = (0.01, 0.05, 0.10, 0.20), (0,), 5_000
@@ -47,9 +50,9 @@ def main(argv: list[str] | None = None) -> None:
     # ---------------- Part A ----------------
     print(f"Baseline sweep: p={p_values}, seeds={seeds}, frames={frames or 'auto'}")
     baseline = simulate.run_baseline(n_frames=frames, seeds=seeds, p_values=p_values)
-    baseline.to_csv(RAW / "baseline.csv", index=False)
+    baseline.to_csv(raw_dir / "baseline.csv", index=False)
     agg = simulate.aggregate(baseline, by=("p", "scheme"))
-    agg.to_csv(RAW / "baseline_aggregated.csv", index=False)
+    agg.to_csv(raw_dir / "baseline_aggregated.csv", index=False)
     _print_summary(
         "Pooled baseline (frames summed over seeds)",
         agg.sort_values(["scheme", "p"]),
@@ -59,8 +62,8 @@ def main(argv: list[str] | None = None) -> None:
     # ---------------- Part B ----------------
     print(f"\nBurst experiment: {burst_frames} frames, depth={simulate.BURST_DEPTH}")
     burst, meta = simulate.run_burst(n_frames=burst_frames)
-    burst.to_csv(RAW / "burst.csv", index=False)
-    pd.Series(meta).to_csv(RAW / "burst_meta.csv")
+    burst.to_csv(raw_dir / "burst.csv", index=False)
+    pd.Series(meta).to_csv(raw_dir / "burst_meta.csv")
     _print_summary(
         "Burst conditions",
         burst,
@@ -68,12 +71,12 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     # ---------------- Figures ----------------
-    plots.fer_vs_p(agg, FIGURES / "fig1_fer_vs_p.pdf")
-    plots.analytic_vs_sim(agg, FIGURES / "fig2_analytic_vs_sim.pdf")
-    plots.fer_vs_rate(agg, FIGURES / "fig3_fer_vs_rate.pdf")
-    plots.capacity(FIGURES / "fig4_capacity.pdf")
-    plots.burst_comparison(burst, FIGURES / "fig5_burst.pdf")
-    print(f"\nFigures written to {FIGURES}")
+    plots.fer_vs_p(agg, fig_dir / "fig1_fer_vs_p.pdf")
+    plots.analytic_vs_sim(agg, fig_dir / "fig2_analytic_vs_sim.pdf")
+    plots.fer_vs_rate(agg, fig_dir / "fig3_fer_vs_rate.pdf")
+    plots.capacity(fig_dir / "fig4_capacity.pdf")
+    plots.burst_comparison(burst, fig_dir / "fig5_burst.pdf")
+    print(f"\nFigures written to {fig_dir}")
     print(f"Done in {time.perf_counter() - start:.1f} s")
 
 

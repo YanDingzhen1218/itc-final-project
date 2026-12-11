@@ -7,3 +7,7 @@ venv/
 build/
 dist/
 .DS_Store
+
+# smoke-test output, never part of the reported results
+results/raw/quick/
+results/figures/quick/

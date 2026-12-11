@@ -47,10 +47,15 @@ def _new_figure(width: float = 6.0, height: float = 4.2):
 
 
 def _save(fig, path) -> Path:
-    """Write the PDF used in the report plus a PNG for quick previews."""
+    """Write the PDF used in the report plus a PNG for quick previews.
+
+    The PDF metadata date is cleared so that re-running the experiment
+    produces byte-identical figures instead of a new timestamp every time.
+    """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, bbox_inches="tight")
+    metadata = {"CreationDate": None, "ModDate": None} if path.suffix == ".pdf" else None
+    fig.savefig(path, bbox_inches="tight", metadata=metadata)
     if path.suffix == ".pdf":
         fig.savefig(path.with_suffix(".png"), bbox_inches="tight")
     plt.close(fig)
