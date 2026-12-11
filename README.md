@@ -164,6 +164,7 @@ project3/
 ├── results/
 │   ├── raw/             # baseline.csv, burst.csv, ...
 │   └── figures/         # PDF + PNG
+├── report/              # Chinese report (DOCX + PDF) and its build scripts
 ├── pyproject.toml
 └── requirements.txt
 ```
