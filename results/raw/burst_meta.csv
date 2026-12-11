@@ -2,6 +2,7 @@
 p_average,0.023148148148148147
 depth,16.0
 frames,200000.0
+n_sequences,3.0
 pi_bad,0.07407407407407407
 mean_good_run,50.0
 mean_bad_run,4.0

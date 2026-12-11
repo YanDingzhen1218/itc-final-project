@@ -60,14 +60,17 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     # ---------------- Part B ----------------
-    print(f"\nBurst experiment: {burst_frames} frames, depth={simulate.BURST_DEPTH}")
+    print(f"\nBurst experiment: {burst_frames} frames x {len(simulate.BURST_SEEDS)} sequences, "
+          f"depth={simulate.BURST_DEPTH}")
     burst, meta = simulate.run_burst(n_frames=burst_frames)
     burst.to_csv(raw_dir / "burst.csv", index=False)
+    burst_agg = simulate.aggregate_burst(burst)
+    burst_agg.to_csv(raw_dir / "burst_aggregated.csv", index=False)
     pd.Series(meta).to_csv(raw_dir / "burst_meta.csv")
     _print_summary(
-        "Burst conditions",
-        burst,
-        ["condition", "scheme", "p", "frames", "errors", "fer", "ci_low", "ci_high"],
+        "Burst conditions (pooled over sequences)",
+        burst_agg,
+        ["condition", "scheme", "p", "frames", "errors", "fer", "ci_low", "ci_high", "seq_min", "seq_max"],
     )
 
     # ---------------- Figures ----------------
@@ -75,7 +78,7 @@ def main(argv: list[str] | None = None) -> None:
     plots.analytic_vs_sim(agg, fig_dir / "fig2_analytic_vs_sim.pdf")
     plots.fer_vs_rate(agg, fig_dir / "fig3_fer_vs_rate.pdf")
     plots.capacity(fig_dir / "fig4_capacity.pdf")
-    plots.burst_comparison(burst, fig_dir / "fig5_burst.pdf")
+    plots.burst_comparison(burst_agg, fig_dir / "fig5_burst.pdf")
     print(f"\nFigures written to {fig_dir}")
     print(f"Done in {time.perf_counter() - start:.1f} s")
 

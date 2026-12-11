@@ -29,7 +29,7 @@ python -m venv .venv
 # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 
-python -m pytest -q          # 43 checks, including the 128 required cases
+python -m pytest -q          # 44 checks, including the 128 required cases
 python -m experiments.run_all
 ```
 
@@ -69,7 +69,9 @@ for the figures, both only when `experiments.run_all` is called.
   random numbers**), which reduces comparison noise; noise realisations are
   independent.
 * 200,000 frames per cell, raised to 400,000 for `p <= 0.02` where the FER
-  is tiny. The burst experiment uses 200,000 frames.
+  is tiny. The burst experiment uses 200,000 frames and runs three independent
+  channel sequences, because frame errors are correlated under bursts and a
+  single sequence would understate the uncertainty.
 * Result tables store the number of frames and the number of failed frames,
   not just the ratio, so intervals can be recomputed.
 * Figures are **byte-identical** across runs: the PDF timestamp metadata is
@@ -124,13 +126,13 @@ FER pooled over the three seeds (1,200,000 frames at `p <= 0.02`,
 | 0.15 | 0.47845 | 0.28382 | 0.22119 |
 | 0.20 | 0.59045 | 0.42338 | 0.35572 |
 
-Burst experiment, 200,000 frames per cell, average flip rate `p = 0.023`:
+Burst experiment, 200,000 frames x 3 sequences per cell, average flip rate `p = 0.023`:
 
 | condition | uncoded | Hamming(7,4) | repetition |
 |---|---|---|---|
-| BSC, matched rate | 0.0912 | 0.0102 | 0.0064 |
-| bursts, no interleaving | 0.0712 | 0.0379 | 0.0415 |
-| bursts + interleaving | 0.0902 | 0.0106 | 0.0066 |
+| BSC, matched rate | 0.0893 | 0.0102 | 0.0063 |
+| bursts, no interleaving | 0.0702 | 0.0382 | 0.0418 |
+| bursts + interleaving | 0.0887 | 0.0105 | 0.0065 |
 
 Three observations worth writing up:
 
@@ -141,7 +143,7 @@ Three observations worth writing up:
    places several errors inside one codeword and defeats single-error
    correction or a majority vote. Interleaving restores almost exactly the
    BSC behaviour.
-3. **Bursts slightly *help* the uncoded scheme** (0.0912 to 0.0712): with the
+3. **Bursts slightly *help* the uncoded scheme** (0.0893 to 0.0702): with the
    same average flip rate, clustering errors into fewer frames reduces the
    probability that a given frame is hit at all. A "fair" comparison has to
    fix the average rate, which is exactly what the experiment does.
@@ -175,7 +177,7 @@ project3/
 ├── experiments/
 │   └── run_all.py       # one command regenerates everything
 ├── tests/
-│   └── test_codes.py    # 43 checks incl. the 128 required cases
+│   └── test_codes.py    # 44 checks incl. the 128 required cases
 ├── results/
 │   ├── raw/             # baseline.csv, burst.csv, ...
 │   └── figures/         # PDF + PNG
