@@ -23,7 +23,6 @@ spread across seeds stays visible.
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 
 from . import channel, codes, theory
 
@@ -108,6 +107,8 @@ def run_baseline(
     p_values: tuple[float, ...] = P_VALUES,
     progress: bool = True,
 ) -> pd.DataFrame:
+    import pandas as pd  # local import: the core simulation only needs NumPy
+
     rows: list[dict] = []
     for p in p_values:
         frames = frames_for(p, n_frames)
@@ -147,6 +148,8 @@ def run_burst(
     ge: dict | None = None,
 ) -> tuple[pd.DataFrame, dict]:
     """Compare matched-rate BSC, bursts, and bursts with interleaving."""
+    import pandas as pd
+
     ge = dict(GE if ge is None else ge)
     if n_frames % depth != 0:
         raise ValueError(f"n_frames={n_frames} must be a multiple of depth={depth}")

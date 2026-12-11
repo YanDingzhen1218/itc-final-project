@@ -72,8 +72,8 @@ def hamming_syndrome(received: np.ndarray) -> np.ndarray:
     return (received @ H.T) % 2
 
 
-def hamming_decode(received: np.ndarray) -> np.ndarray:
-    """Correct at most one bit error per word, then strip the parity bits."""
+def hamming_correct(received: np.ndarray) -> np.ndarray:
+    """Apply the syndrome rule and return the corrected 7-bit word."""
     received = np.asarray(received, dtype=np.int64)
     idx = hamming_syndrome(received) @ _WEIGHTS   # 0 means "syndrome is zero"
     position = _SYNDROME_TO_BIT[idx]
@@ -81,7 +81,12 @@ def hamming_decode(received: np.ndarray) -> np.ndarray:
     corrected = received.copy()
     hit = idx != 0                                # rows that need a flip
     corrected[hit, position[hit]] ^= 1
-    return corrected[:, :K]
+    return corrected
+
+
+def hamming_decode(received: np.ndarray) -> np.ndarray:
+    """Correct at most one bit error per word, then strip the parity bits."""
+    return hamming_correct(received)[:, :K]
 
 
 # ============================================================================

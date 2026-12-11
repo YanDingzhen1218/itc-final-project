@@ -83,6 +83,21 @@ def test_syndrome_is_zero_only_without_error():
     assert np.all(codes.hamming_syndrome(codes.hamming_encode(MESSAGES)) == 0)
 
 
+def test_corrected_codeword_equals_transmitted():
+    """Checking only the 4 decoded bits is not enough.
+
+    A decoder that flips the wrong *parity* bit still returns the right
+    message, so a message-only assertion would not notice.  This test was
+    added after a mutation check showed exactly that blind spot.
+    """
+    transmitted = codes.hamming_encode(MESSAGES)
+    assert np.array_equal(codes.hamming_correct(transmitted), transmitted)
+    for bit in range(7):
+        received = transmitted.copy()
+        received[:, bit] ^= 1
+        assert np.array_equal(codes.hamming_correct(received), transmitted)
+
+
 # ============================================================================
 # Repetition code
 # ============================================================================

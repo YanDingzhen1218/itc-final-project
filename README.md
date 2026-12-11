@@ -44,6 +44,21 @@ python -m experiments.run_all --quick
 The smoke test writes to `results/raw/quick/` and `results/figures/quick/`,
 so it never overwrites the results used in the report.
 
+### If `ModuleNotFoundError` appears
+
+The commands above must run inside the virtual environment (or against an
+interpreter that has `requirements.txt` installed). Check which interpreter is
+active with:
+
+```bash
+python -c "import sys; print(sys.executable)"
+```
+
+The package is split so that the simulation core needs only **NumPy**:
+`itc.codes`, `itc.channel`, `itc.theory` and `itc.simulate` import without
+pandas or matplotlib. Pandas is needed for the result tables and matplotlib
+for the figures, both only when `experiments.run_all` is called.
+
 ## Reproducibility
 
 * Random seeds are fixed: `SEEDS = (0, 1, 2)` in `itc/simulate.py`.
