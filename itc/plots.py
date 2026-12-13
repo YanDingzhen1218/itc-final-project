@@ -200,8 +200,11 @@ def burst_comparison(burst: pd.DataFrame, path) -> Path:
         for condition in CONDITIONS:
             row = burst[(burst["scheme"] == scheme) & (burst["condition"] == condition)].iloc[0]
             values.append(row["fer"])
-            low.append(row["fer"] - row["ci_low"])
-            high.append(row["ci_high"] - row["fer"])
+            # Frame errors are correlated under bursts, so a Wilson interval
+            # computed from frame counts would understate the spread.  Use the
+            # range over independent channel sequences instead.
+            low.append(row["fer"] - row["seq_min"])
+            high.append(row["seq_max"] - row["fer"])
         ax.bar(
             x + (i - 1) * width,
             values,
